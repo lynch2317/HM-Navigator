@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HM Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--surface:#fff;--ink:#14262b;--mute:#5b6e72;--line:#d3dcdb;--sign:#0f5c4d;--signink:#f4fbf8;--brass:#e0a526;--red:#b8392a;--blue:#215f8a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1819;--surface:#16262a;--ink:#e6f0ee;--mute:#92a8a9;--line:#27393d;--sign:#0c4a3f;--signink:#f4fbf8;--brass:#f0b73a;--red:#ee7a69;--blue:#7ab8e3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1819;--surface:#16262a;--ink:#e6f0ee;--mute:#92a8a9;--line:#27393d;--sign:#0c4a3f;--signink:#f4fbf8;--brass:#f0b73a;--red:#ee7a69;--blue:#7ab8e3;color-scheme:dark}
+*{box-sizing:border-box}html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Archivo",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sign);z-index:10}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 96px}
+header{background:var(--sign);color:var(--signink);margin:0 -16px 16px;padding:18px 16px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+header h1{margin:0;font-size:1.45rem;font-weight:800;font-stretch:90%;letter-spacing:-.01em}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.8}
+.clock{font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;text-align:right}
+.clock small{display:block;font-weight:400;font-size:.78rem;opacity:.8}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav .in{display:flex;width:100%;max-width:760px}
+nav button{flex:1;background:none;border:0;padding:14px 4px;font-weight:600;color:var(--mute);border-top:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--sign);border-top-color:var(--brass)}
+:root[data-theme="dark"] nav button[aria-selected=true]{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[aria-selected=true]{color:var(--ink)}}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+h2{font-size:1.05rem;margin:24px 0 8px;font-weight:700}
+.sign{background:var(--sign);color:var(--signink);border-radius:6px;padding:18px;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;border-bottom:6px solid var(--brass)}
+.sign .lbl{font-size:.9rem;opacity:.85}
+.sign .room{grid-row:1/4;grid-column:2;text-align:center;background:var(--signink);color:#0f3b32;border-radius:4px;padding:10px 14px;min-width:120px}
+.sign .room b{display:block;font-size:2.1rem;line-height:1.05;font-weight:800;font-stretch:80%}
+.sign .room span{font-size:.78rem}
+.sign h3{margin:0;font-size:1.35rem;line-height:1.2}
+.sign .when{font-weight:600;color:var(--brass)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.card .t{font-weight:700}.card .m{font-size:.88rem;color:var(--mute)}
+.card.now{border-left:5px solid var(--brass)}.card.done .t{text-decoration:line-through;color:var(--mute)}
+.time{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.rm{display:inline-block;background:var(--sign);color:var(--signink);border-radius:3px;padding:1px 8px;font-size:.82rem;font-weight:700;margin-top:3px}
+.banner{border-left:5px solid var(--brass);background:var(--surface);border-radius:4px;padding:10px 14px;margin-bottom:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.banner.late{border-left-color:var(--red)}
+.tag{font-size:.78rem;font-weight:700;border-radius:3px;padding:1px 7px;border:1px solid currentColor}
+.tag.over{color:var(--red)}.tag.soon{color:#9a6a00}.tag.ok{color:var(--blue)}
+:root[data-theme="dark"] .tag.soon{color:var(--brass)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.soon{color:var(--brass)}}
+.btn{background:var(--sign);color:var(--signink);border:0;border-radius:4px;padding:9px 14px;font-weight:700;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.icon{background:none;border:0;color:var(--mute);cursor:pointer;padding:6px;font-size:.85rem;text-decoration:underline}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin:8px 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel label{display:flex;flex-direction:column;font-size:.82rem;font-weight:600;gap:3px}
+.panel .full{grid-column:1/-1}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;width:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.empty{color:var(--mute);padding:14px;border:1px dashed var(--line);border-radius:6px;text-align:center}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:7px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--sign);color:var(--signink);border-color:var(--sign)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.8rem;color:var(--mute);font-weight:600;padding:4px 0}
+.cal button{aspect-ratio:1/1;background:var(--surface);border:1px solid var(--line);border-radius:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;position:relative}
+.cal button.out{opacity:.35}.cal button.today{border:2px solid var(--brass)}
+.cal button[aria-pressed=true]{background:var(--sign);color:var(--signink)}
+.dots{display:flex;gap:3px;height:6px}.dot{width:6px;height:6px;border-radius:50%}
+.d-c{background:var(--blue)}.d-a{background:var(--red)}
+.cal button[aria-pressed=true] .d-c{background:#fff}.cal button[aria-pressed=true] .d-a{background:var(--brass)}
+.legend{font-size:.82rem;color:var(--mute);margin:8px 0}
+.auth{max-width:420px;margin:24px auto}.auth .box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;border-top:6px solid var(--brass)}.auth h2{margin:0 0 4px}.auth label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;gap:3px;margin:10px 0}.auth .err{color:var(--red);min-height:1.3em;font-size:.88rem;margin:4px 0}.auth .hint{font-size:.82rem;color:var(--mute);margin-top:10px}.auth .btn{width:100%;margin-top:6px}.link{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-weight:600;padding:6px 0}
+.pw{position:relative;display:flex}.pw input{padding-right:44px}.pw .eye{position:absolute;right:0;top:0;bottom:0;width:42px;background:none;border:0;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.auth .stat{font-size:.78rem;color:var(--mute);text-align:center;margin-top:12px}.auth .ok{color:var(--sign);font-size:.88rem;margin:4px 0}
+.who{font-size:.8rem;margin-top:3px}.who button{background:none;border:1px solid currentColor;color:inherit;border-radius:3px;padding:1px 8px;margin-left:6px;cursor:pointer;font-size:.78rem}.badge{background:var(--brass);color:#14262b;border-radius:3px;padding:0 6px;font-weight:700;font-size:.72rem;margin-right:6px}
+@media (max-width:480px){.sign{grid-template-columns:1fr}.sign .room{grid-row:auto;grid-column:1}.panel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>HM Navigator</h1><p>Your next room, class and deadline in one place</p></div><div style="text-align:right"><div class="clock" id="clock"></div><div id="who"></div></div></header>
+<main id="app"></main>
+</div>
+<nav><div class="in" role="tablist" id="tabs"></div></nav>
+<script>
+(function(){
+var KEY="hmnav-v2",ADMIN={id:"admin",pass:"admin123"},SAMPLE_ACTS=[],QS=["What is your mother's maiden name?","What was the name of your first pet?","What elementary school did you attend?","What is your favorite food?","In what city were you born?"],EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',DB=null,dbLive=false,rdy={u:false,c:false,a:false},pend={acts:false,classes:false,del:[]},STOR=(function(){try{localStorage.setItem("hmnav-t","1");localStorage.removeItem("hmnav-t");return true}catch(e){return false}})(),synced={},DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],TYPES=["Assignment","Quiz","Project","Exam","Activity"];
+var state={user:null,auth:{role:"student",mode:"login",fid:"",ok:"",okId:""},msg:"",editId:"",showSec:false,tab:"today",filter:"open",showClass:false,showAct:false,calY:0,calM:0,sel:null,data:null};
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
+function parseYmd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function t12(t){var p=t.split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h<12?" AM":" PM")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function seed(){
+ var t=new Date();
+ var c=[[1,"08:00","10:00","Introduction to Hospitality Management","Room 204"],[1,"10:30","12:30","Kitchen Essentials (Lab)","Culinary Lab"],[2,"09:00","11:00","Purposive Communication","Room 105"],[2,"13:00","15:00","Food Safety and Sanitation","Room 210"],[3,"08:00","10:00","Introduction to Hospitality Management","Room 204"],[3,"13:00","14:30","Understanding the Self","Room 112"],[4,"09:00","11:00","Purposive Communication","Room 105"],[4,"13:00","15:00","Food Safety and Sanitation","Room 210"],[5,"10:00","12:00","Kitchen Essentials (Lab)","Culinary Lab"],[5,"13:00","15:00","Physical Education","Gym"]].map(function(r){return {id:uid(),day:r[0],start:r[1],end:r[2],subject:r[3],room:r[4],teacher:""}});
+ var a=[["Reflection paper",3,"Assignment","Understanding the Self"],["Quiz: kitchen tools",1,"Quiz","Kitchen Essentials (Lab)"],["Group project proposal",6,"Project","Introduction to Hospitality Management"],["Sanitation exam",9,"Exam","Food Safety and Sanitation"]].map(function(r){return {id:uid(),title:r[0],due:ymd(addDays(t,r[1])),type:r[2],subject:r[3],done:false}});
+ return {classes:c,users:[],acts:[]};
+}
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return seed()}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state.data))}catch(e){}}
+function save(){saveLocal();syncDb()}
+function ujson(u){return JSON.stringify({id:u.id,name:u.name,pass:u.pass,q:u.q||"",a:u.a||"",done:u.done||[],year:u.year||"",sec:u.sec||""})}
+function dbErr(e){state.dberr="Could not save to the shared database"+(e&&(e.code||e.message)?" ("+(e.code||e.message)+")":"")+". The change is kept on this device only.";render()}
+function syncDb(){
+ if(!DB)return;
+ function ok(){state.dberr="";state.syncMsg="Saved to the shared database at "+new Date().toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"})+".";var e=document.getElementById("syncmsg");if(e)e.textContent=state.syncMsg}
+ if(isAdmin()&&pend.acts){pend.acts=false;DB.doc("config/activities").set({list:state.data.acts}).then(ok).catch(function(e){pend.acts=true;dbErr(e)})}
+ if(isAdmin()&&pend.classes){pend.classes=false;DB.doc("config/classes").set({list:state.data.classes}).then(ok).catch(function(e){pend.classes=true;dbErr(e)})}
+ state.data.users.forEach(function(u){var k="u:"+u.id,j=ujson(u);if(synced[k]!==j){synced[k]=j;DB.doc("accounts/"+u.id).set(JSON.parse(j)).catch(function(e){delete synced[k];dbErr(e)})}});
+ while(pend.del.length){var id=pend.del.shift();delete synced["u:"+id];DB.doc("accounts/"+id).delete().catch(dbErr)}}
+function dbStat(){var e=document.getElementById("dbstat");if(e)e.textContent=(STOR?"Saved in this browser. ":"This browser blocks saving, so data is lost when you refresh. ")+(DB?(dbLive?"Shared database connected: accounts work on any device.":"Connecting to the shared database…"):"Shared database not available here.")}
+function softRender(){var f=document.activeElement;if(f&&/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName))return;if(state.user)render();else dbStat()}
+async function initDb(){
+ try{var c=window.claude&&await Promise.race([claude.use("db"),new Promise(function(r){setTimeout(function(){r(null)},10000)})]);if(!c)return;DB=c}catch(e){return}
+ dbStat();
+ function ready(){if(rdy.u&&rdy.c&&rdy.a&&!dbLive){dbLive=true;dbStat()}}
+ DB.collection("accounts").onSnapshot(function(snap){
+  var map={};state.data.users.forEach(function(u){map[u.id]=u});
+  snap.docs.forEach(function(d){var x=d.data()||{};var u={id:d.id,name:x.name||"",pass:x.pass||"",q:x.q||"",a:x.a||"",done:JSON.parse(JSON.stringify(x.done||[])),year:x.year||"",sec:x.sec||""};map[d.id]=u;synced["u:"+d.id]=ujson(u)});
+  state.data.users=Object.keys(map).map(function(k){return map[k]});
+  saveLocal();rdy.u=true;syncDb();ready();softRender()},function(e){dbStat()});
+ DB.doc("config/classes").onSnapshot(function(sn){
+  if(sn.exists){var l=(sn.data()||{}).list;if(Array.isArray(l)){state.data.classes=JSON.parse(JSON.stringify(l));synced.classes=JSON.stringify(l)}}
+  saveLocal();rdy.c=true;ready();softRender()},function(e){dbStat()});
+ DB.doc("config/activities").onSnapshot(function(sn){
+  if(sn.exists){var l=(sn.data()||{}).list;if(Array.isArray(l)){state.data.acts=JSON.parse(JSON.stringify(l));synced.acts=JSON.stringify(l)}}
+  saveLocal();rdy.a=true;ready();softRender()},function(e){dbStat()})}
+state.data=load();
+function isAdmin(){return !!state.user&&state.user.role==="admin"}
+function curUser(){return state.user&&state.user.role==="student"?state.data.users.filter(function(u){return u.id===state.user.id})[0]||null:null}
+function matchUser(a,u){return (!a.year||a.year==="all"||String(u.year)===a.year)&&(!a.sec||a.sec==="all"||String(u.sec)===a.sec)}
+function ACTS(){var u=curUser();return u?state.data.acts.filter(function(a){return matchUser(a,u)}):state.data.acts}
+function aud(a){var y=!a.year||a.year==="all",c=!a.sec||a.sec==="all";if(y&&c)return "All students";return (y?"All years":"Year "+a.year)+" · "+(c?"all sections":"Section "+a.sec)}
+function secLabel(u){return u.year&&u.sec?"Year "+u.year+" · Section "+u.sec:"No section chosen"}
+function yearOpts(v,all){return (all?'<option value="all"'+(!v||v==="all"?' selected':'')+'>All years</option>':'<option value="">Choose</option>')+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(String(v)===String(n)?' selected':'')+'>'+n+(n===1?"st":n===2?"nd":n===3?"rd":"th")+' Year</option>'}).join("")}
+function secOpts(v,all){var o=all?'<option value="all"'+(!v||v==="all"?' selected':'')+'>All sections</option>':'<option value="">Choose</option>';for(var n=1;n<=12;n++)o+='<option value="'+n+'"'+(String(v)===String(n)?' selected':'')+'>Section '+n+'</option>';return o}
+function syncLine(){return !DB?"Shared database is not available here, so posts are saved on this device only. Students on other devices will not see them.":rdy.a?"Shared database connected. Students who open the artifact signed in will see your posts.":"Connecting to the shared database…"}
+function secBar(u){if(!u)return "";var need=!u.year||!u.sec;
+ if(need||state.showSec)return '<div class="panel"><label>Year<select id="s-year">'+yearOpts(u.year||"",false)+'</select></label><label>Section<select id="s-sec">'+secOpts(u.sec||"",false)+'</select></label><div class="full"><button class="btn" data-act="saveSec">Save</button> <span id="s-err" style="color:var(--red)">'+(need?"Choose your year and section to see the classwork meant for you.":"")+'</span></div></div>';
+ return '<div class="legend">'+esc(secLabel(u))+' <button class="icon" data-act="chgSec">Change</button></div>'}
+function isDone(a){var u=curUser();return !!u&&(u.done||[]).indexOf(a.id)>=0}
+state.data.acts=state.data.acts||[];state.data.users=state.data.users||[];state.data.users.forEach(function(u){u.done=u.done||[]});
+function saveSession(){try{if(state.user)sessionStorage.setItem("hmnav-session",JSON.stringify(state.user));else sessionStorage.removeItem("hmnav-session")}catch(e){}}
+function newActs(){seed();return SAMPLE_ACTS}
+function raw(id){var e=document.getElementById(id);return e?e.value:""}
+function sha256(str){
+ var b=unescape(encodeURIComponent(str)),by=[],i,j,K=[],H=[],p=2,n=0,W=4294967296;
+ for(i=0;i<b.length;i++)by.push(b.charCodeAt(i));
+ function isP(x){for(var d=2;d*d<=x;d++)if(x%d===0)return false;return true}
+ while(n<64){if(isP(p)){if(n<8)H[n]=(Math.pow(p,.5)*W)|0;K[n]=(Math.pow(p,1/3)*W)|0;n++}p++}
+ var l=by.length*8;by.push(128);while(by.length%64!==56)by.push(0);
+ var hi=Math.floor(l/W),lo=l>>>0;[hi,lo].forEach(function(v){by.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255)});
+ var h=H.slice(0,8);
+ for(var o=0;o<by.length;o+=64){
+  var w=[];for(i=0;i<16;i++)w[i]=(by[o+4*i]<<24)|(by[o+4*i+1]<<16)|(by[o+4*i+2]<<8)|by[o+4*i+3];
+  for(i=16;i<64;i++){var x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3))+w[i-7]+(((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10)))|0}
+  var A=h[0],B=h[1],C=h[2],D=h[3],E=h[4],F=h[5],G=h[6],Q=h[7];
+  for(i=0;i<64;i++){var t1=(Q+(((E>>>6)|(E<<26))^((E>>>11)|(E<<21))^((E>>>25)|(E<<7)))+((E&F)^(~E&G))+K[i]+w[i])|0,t2=((((A>>>2)|(A<<30))^((A>>>13)|(A<<19))^((A>>>22)|(A<<10)))+((A&B)^(A&C)^(B&C)))|0;Q=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+  h[0]=(h[0]+A)|0;h[1]=(h[1]+B)|0;h[2]=(h[2]+C)|0;h[3]=(h[3]+D)|0;h[4]=(h[4]+E)|0;h[5]=(h[5]+F)|0;h[6]=(h[6]+G)|0;h[7]=(h[7]+Q)|0}
+ return h.map(function(v){return ("00000000"+(v>>>0).toString(16)).slice(-8)}).join("")}
+async function hash(t){return sha256("hmnav:"+t)}
+try{var ss=sessionStorage.getItem("hmnav-session");if(ss){var sv=JSON.parse(ss);if(sv.role==="admin"){state.user={role:"admin"};state.tab="week"}else if(sv.role==="student"&&state.data.users.some(function(u){return u.id===sv.id}))state.user=sv}}catch(e){}
+window.addEventListener("error",function(e){if(state.errShown)return;state.errShown=true;state.dberr="A problem occurred: "+(e.message||"unknown error");try{render()}catch(x){}});
+var now0=new Date();state.calY=now0.getFullYear();state.calM=now0.getMonth();state.sel=ymd(now0);
+
+function classesOn(day){return state.data.classes.filter(function(c){return c.day===day}).sort(function(a,b){return mins(a.start)-mins(b.start)})}
+function nextClass(){
+ var n=new Date(),nm=n.getHours()*60+n.getMinutes();
+ for(var o=0;o<8;o++){var d=(n.getDay()+o)%7,list=classesOn(d);
+  for(var i=0;i<list.length;i++){var c=list[i];
+   if(o===0&&mins(c.end)<=nm)continue;
+   return {c:c,off:o,ongoing:o===0&&mins(c.start)<=nm,diff:(o*1440+mins(c.start))-nm}}}
+ return null}
+function dur(m){if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+" min":"")}
+function whenText(nx){
+ var n=new Date(),nm=n.getHours()*60+n.getMinutes();
+ if(nx.ongoing)return "In session, ends "+t12(nx.c.end)+" ("+dur(mins(nx.c.end)-nm)+" left)";
+ if(nx.off===0)return "Starts "+t12(nx.c.start)+", in "+dur(nx.diff);
+ if(nx.off===1)return "Tomorrow at "+t12(nx.c.start);
+ return DAYS[nx.c.day]+" at "+t12(nx.c.start)}
+function dueInfo(a){
+ var t=new Date(),d0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),n=Math.round((parseYmd(a.due)-d0)/864e5);
+ if(isDone(a))return {cls:"ok",txt:"Done",n:n};
+ if(n<0)return {cls:"over",txt:Math.abs(n)+(n===-1?" day":" days")+" overdue",n:n};
+ if(n===0)return {cls:"over",txt:"Due today",n:n};
+ if(n===1)return {cls:"soon",txt:"Due tomorrow",n:n};
+ if(n<=3)return {cls:"soon",txt:"Due in "+n+" days",n:n};
+ return {cls:"ok",txt:"Due in "+n+" days",n:n}}
+function fmtDate(s){return parseYmd(s).toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})}
+function subjects(){var s={};state.data.classes.forEach(function(c){s[c.subject]=1});return Object.keys(s)}
+
+function classCard(c,now){return '<div class="card'+(now?' now':'')+'"><div><div class="t">'+esc(c.subject)+'</div><div class="m">'+(c.teacher?esc(c.teacher)+" · ":"")+'</div><span class="rm">'+esc(c.room)+'</span></div><div class="time">'+t12(c.start)+'<br><span class="m">to '+t12(c.end)+'</span></div></div>'}
+function actCard(a){
+ var adm=isAdmin(),dn=isDone(a),i=dueInfo(a),right;
+ if(adm){var aus=state.data.users.filter(function(u){return matchUser(a,u)}),n=aus.filter(function(u){return (u.done||[]).indexOf(a.id)>=0}).length;
+  right='<span class="tag '+i.cls+'">'+i.txt+'</span><br><span class="m">'+n+' of '+aus.length+' done</span><br><button class="icon" data-act="editAct" data-id="'+a.id+'">Edit</button><button class="icon" data-act="delact" data-id="'+a.id+'">Delete</button>'}
+ else right='<span class="tag '+i.cls+'">'+i.txt+'</span><br><button class="btn sm" data-act="done" data-id="'+a.id+'" style="margin-top:4px">'+(dn?"Undo":"Mark as done")+'</button>';
+ return '<div class="card'+(dn?' done':'')+'"><div><div class="t">'+esc(a.title)+'</div><div class="m">'+esc(a.type)+" · "+esc(a.subject||"General")+" · "+fmtDate(a.due)+(adm?" · For: "+esc(aud(a)):"")+'</div></div><div style="text-align:right">'+right+'</div></div>'}
+function viewToday(){
+ var nx=nextClass(),h="",n=new Date(),nm=n.getHours()*60+n.getMinutes();
+ var rem=[];h+=secBar(curUser());
+ if(nx&&!nx.ongoing&&nx.off===0&&nx.diff<=60)rem.push('<div class="banner"><b>Class soon.</b> '+esc(nx.c.subject)+" starts in "+dur(nx.diff)+" at "+esc(nx.c.room)+".</div>");
+ ACTS().filter(function(a){return !isDone(a)}).sort(function(a,b){return a.due<b.due?-1:1}).forEach(function(a){var i=dueInfo(a);if(i.n<=2)rem.push('<div class="banner'+(i.n<=0?' late':'')+'"><b>'+i.txt+".</b> "+esc(a.title)+" ("+esc(a.subject||a.type)+")</div>")});
+ h+=rem.join("");
+ if(nx){h+='<div class="sign"><div class="lbl">'+(nx.ongoing?"Current class":"Next class")+'</div><div class="room"><b>'+esc(nx.c.room)+'</b><span>Go to</span></div><h3>'+esc(nx.c.subject)+'</h3><div class="when">'+whenText(nx)+'</div></div>'}
+ else h+='<div class="empty">No classes have been posted yet. Your teacher or admin adds the class schedule.</div>';
+ var td=classesOn(n.getDay());
+ h+='<h2>Today, '+DAYS[n.getDay()]+'</h2>';
+ h+=td.length?td.map(function(c){return classCard(c,mins(c.start)<=nm&&mins(c.end)>nm)}).join(""):'<div class="empty">No classes today.</div>';
+ var up=ACTS().filter(function(a){return !isDone(a)}).sort(function(a,b){return a.due<b.due?-1:1}).slice(0,4);
+ h+='<h2>Coming up</h2>'+(up.length?up.map(actCard).join(""):'<div class="empty">Nothing due. Your teacher or admin posts activities here.</div>');
+ return h}
+
+function viewWeek(){
+ var adm=isAdmin(),h='<div class="row"><h2 style="margin:16px 0 0">Weekly schedule</h2>'+(adm?'<button class="btn sm" data-act="togClass">'+(state.showClass?"Close":"Add class")+'</button>':'')+'</div>';
+ if(adm&&state.showClass){
+  h+='<div class="panel"><label class="full">Subject<input id="c-sub" maxlength="80"></label><label>Day<select id="c-day">'+[1,2,3,4,5,6,0].map(function(d){return '<option value="'+d+'">'+DAYS[d]+'</option>'}).join("")+'</select></label><label>Room<input id="c-room" maxlength="30" placeholder="e.g. Room 204"></label><label>Start<input id="c-start" type="time" value="08:00"></label><label>End<input id="c-end" type="time" value="10:00"></label><label class="full">Teacher (optional)<input id="c-teacher" maxlength="60"></label><div class="full"><button class="btn" data-act="addClass">Save class</button> <span id="c-err" class="m" style="color:var(--red)"></span></div></div>'}
+ [1,2,3,4,5,6,0].forEach(function(d){var l=classesOn(d);if(!l.length&&(d===0||d===6))return;
+  h+='<h2>'+DAYS[d]+'</h2>'+(l.length?l.map(function(c){return '<div class="card"><div><div class="t">'+esc(c.subject)+'</div><div class="m">'+(c.teacher?esc(c.teacher):"")+'</div><span class="rm">'+esc(c.room)+'</span></div><div style="text-align:right"><div class="time">'+t12(c.start)+" to "+t12(c.end)+'</div>'+(adm?'<button class="icon" data-act="delClass" data-id="'+c.id+'">Remove</button>':'')+'</div></div>'}).join(""):'<div class="empty">No classes.</div>')});
+ return h}
+
+function sortedActs(){return ACTS().slice().sort(function(a,b){return a.due<b.due?-1:1})}
+function viewDeadlines(){return isAdmin()?viewAdminActs():viewStudentActs()}
+function viewAdminActs(){
+ var ed=state.editId?ACTS().filter(function(a){return a.id===state.editId})[0]:null;
+ var h='<div class="row"><h2 style="margin:16px 0 0">Activities, quizzes, projects and exams</h2><button class="btn sm" data-act="togAct">'+(state.showAct?"Close":"Add")+'</button></div>';
+ h+='<div class="legend" id="syncmsg">'+esc(state.syncMsg||syncLine())+'</div>';
+ if(state.showAct){
+  var d=ed||{title:"",type:"Assignment",due:ymd(addDays(new Date(),1)),subject:""};
+  h+='<div class="panel"><label class="full">Title<input id="a-title" maxlength="80" value="'+esc(d.title)+'"></label><label>Type<select id="a-type">'+TYPES.map(function(x){return '<option'+(x===d.type?' selected':'')+'>'+x+'</option>'}).join("")+'</select></label><label>Due date<input id="a-due" type="date" value="'+esc(d.due)+'"></label><label class="full">Subject<input id="a-sub" list="subs" maxlength="80" value="'+esc(d.subject||"")+'" placeholder="Pick or type a subject"><datalist id="subs">'+subjects().map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist></label><label>Post to year<select id="a-year">'+yearOpts(d.year||"all",true)+'</select></label><label>Post to section<select id="a-sec">'+secOpts(d.sec||"all",true)+'</select></label><div class="full"><button class="btn" data-act="addAct">'+(ed?"Save changes":"Post to students")+'</button> <span id="a-err" style="color:var(--red)"></span></div></div>'}
+ var l=sortedActs();
+ return h+(l.length?l.map(actCard).join(""):'<div class="empty">Nothing posted yet. Use Add to post an activity, quiz, project or exam for all students.</div>')}
+function viewStudentActs(){
+ var h='<h2 style="margin-top:16px">Deadlines</h2><div class="seg">'+[["open","To do"],["done","Done"],["all","All"]].map(function(f){return '<button data-act="filter" data-f="'+f[0]+'" aria-pressed="'+(state.filter===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
+ var l=sortedActs().filter(function(a){return state.filter==="all"||(state.filter==="done")===isDone(a)});
+ return h+(l.length?l.map(actCard).join(""):'<div class="empty">'+(state.filter==="done"?"Nothing marked done yet.":ACTS().length?"All clear. Nothing left to do.":"No activities posted yet. Your teacher or admin posts them here.")+'</div>')}
+function viewCal(){
+ var y=state.calY,m=state.calM,first=new Date(y,m,1),start=addDays(first,-first.getDay()),today=ymd(new Date());
+ var h='<div class="row" style="margin-top:16px"><button class="btn alt sm" data-act="prev">Prev</button><h2 style="margin:0">'+first.toLocaleDateString("en-PH",{month:"long",year:"numeric"})+'</h2><button class="btn alt sm" data-act="next">Next</button></div>';
+ h+='<div class="legend"><span class="dot d-c" style="display:inline-block"></span> Class day &nbsp; <span class="dot d-a" style="display:inline-block"></span> Deadline</div><div class="cal">';
+ ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(d){h+='<div class="h">'+d+'</div>'});
+ for(var i=0;i<42;i++){var d=addDays(start,i),k=ymd(d),hasC=classesOn(d.getDay()).length>0,hasA=ACTS().some(function(a){return a.due===k&&!isDone(a)});
+  h+='<button data-act="pick" data-d="'+k+'" aria-pressed="'+(state.sel===k)+'" class="'+(d.getMonth()!==m?"out ":"")+(k===today?"today":"")+'" aria-label="'+d.toDateString()+'">'+d.getDate()+'<span class="dots">'+(hasC?'<i class="dot d-c"></i>':'')+(hasA?'<i class="dot d-a"></i>':'')+'</span></button>'}
+ h+='</div>';
+ var sd=parseYmd(state.sel),cl=classesOn(sd.getDay()),ac=ACTS().filter(function(a){return a.due===state.sel});
+ h+='<h2>'+sd.toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric"})+'</h2>';
+ h+=(cl.length?cl.map(function(c){return classCard(c,false)}).join(""):'<div class="empty">No classes on this day.</div>');
+ if(ac.length)h+='<h2>Due this day</h2>'+ac.map(actCard).join("");
+ return h}
+
+function pwField(id,label,auto){return '<label>'+label+'<span class="pw"><input id="'+id+'" type="password" autocomplete="'+auto+'"><button type="button" class="eye" data-act="eye" aria-label="Show password" aria-pressed="false">'+EYE+'</button></span></label>'}
+function viewLogin(){
+ var A=state.auth,adm=A.role==="admin",mode=adm?"login":A.mode,fu=A.fid?state.data.users.filter(function(u){return u.id===A.fid})[0]:null;
+ var title=adm?"Admin log in":mode==="register"?"Create student account":mode==="forgot"?"Forgot password":"Student log in";
+ var sub=adm?"For teachers, the HM student organization and the system administrator.":mode==="forgot"?"Answer your security question to set a new password.":"For first-year HM students.";
+ var h='<div class="auth"><div class="seg">'+[["student","Student"],["admin","Admin"]].map(function(r){return '<button data-act="role" data-r="'+r[0]+'" aria-pressed="'+(A.role===r[0])+'">'+r[1]+' log in</button>'}).join("")+'</div><div class="box"><h2>'+title+'</h2><div style="color:var(--mute);font-size:.88rem">'+sub+'</div>';
+ var err='<div class="err" id="auth-err" role="alert"></div>';
+ if(mode==="register")h+='<label>Full name<input id="r-name" maxlength="60" autocomplete="name"></label><label>Student number (starts with 2024)<input id="r-id" maxlength="13" value="2024-" inputmode="numeric" autocomplete="username"></label>'+pwField("r-pass","Password (6 characters or more)","new-password")+pwField("r-pass2","Confirm password","new-password")+'<label>Year<select id="r-year">'+yearOpts("",false)+'</select></label><label>Section<select id="r-sec">'+secOpts("",false)+'</select></label><label>Security question (for forgot password)<select id="r-q">'+QS.map(function(q){return '<option>'+esc(q)+'</option>'}).join("")+'</select></label><label>Your answer<input id="r-a" maxlength="60" autocomplete="off"></label>'+err+'<button class="btn" data-act="register">Create account</button>';
+ else if(mode==="forgot"&&!fu)h+='<label>Student number<input id="f-id" maxlength="20" autocomplete="username"></label>'+err+'<button class="btn" data-act="fgo">Continue</button>';
+ else if(mode==="forgot")h+='<div style="margin:12px 0 0;font-weight:700">'+esc(fu.q)+'</div><label>Your answer<input id="f-a" maxlength="60" autocomplete="off"></label>'+pwField("f-pass","New password (6 characters or more)","new-password")+pwField("f-pass2","Confirm new password","new-password")+err+'<button class="btn" data-act="fset">Change password</button>';
+ else h+='<label>'+(adm?"Admin username":"Student number")+'<input id="l-id" maxlength="30" autocomplete="username" value="'+esc(A.okId||"")+'"></label>'+pwField("l-pass","Password","current-password")+(A.ok?'<div class="ok" role="status">'+esc(A.ok)+'</div>':'')+err+'<button class="btn" data-act="login">Log in</button>';
+ if(adm)h+='<div class="hint"> <b></b><b></b></div>';
+ else h+='<div style="text-align:center;margin-top:8px">'+(mode==="login"?'<button class="link" data-act="mode" data-m="forgot">Forgot password?</button><br>New here? <button class="link" data-act="mode" data-m="register">Create an account</button>':'<button class="link" data-act="mode" data-m="login">Back to log in</button>')+'</div>';
+ return h+'<div class="stat" id="dbstat"></div></div></div>'}
+function viewStudents(){
+ var us=state.data.users,h='<h2>Registered students</h2>';
+ if(state.msg){h+='<div class="banner">'+esc(state.msg)+'</div>';state.msg=""}
+ h+='<div class="legend">'+us.length+(us.length===1?" student":" students")+' registered · '+state.data.classes.length+' classes in the schedule</div>';
+ return h+(us.length?us.map(function(u){return '<div class="card"><div><div class="t">'+esc(u.name)+'</div><div class="m">Student no. '+esc(u.id)+' · '+esc(secLabel(u))+' · '+(u.done||[]).length+' marked done</div></div><div style="text-align:right"><button class="icon" data-act="reset" data-id="'+esc(u.id)+'">Reset password</button><button class="icon" data-act="delStudent" data-id="'+esc(u.id)+'">Remove</button></div></div>'}).join(""):'<div class="empty">No students have registered yet.</div>')}
+function render(){
+ var who=document.getElementById("who"),tb=document.getElementById("tabs"),app=document.getElementById("app");
+ if(state.user&&state.user.role==="student"&&!curUser()){state.user=null;saveSession()}
+ if(!state.user){who.innerHTML="";tb.innerHTML="";app.innerHTML=viewLogin();return}
+ var adm=isAdmin(),u=curUser();
+ var tabs=adm?[["week","Schedule"],["deadlines","Activities"],["students","Students"],["cal","Calendar"]]:[["today","Today"],["week","Schedule"],["deadlines","Deadlines"],["cal","Calendar"]];
+ if(!tabs.some(function(t){return t[0]===state.tab}))state.tab=tabs[0][0];
+ who.innerHTML='<div class="who"><span class="badge">'+(adm?"ADMIN":"STUDENT")+'</span>'+esc(adm?"Administrator":u.name)+'<button data-act="logout">Log out</button></div>';
+ tb.innerHTML=tabs.map(function(t){return '<button role="tab" data-act="tab" data-t="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+t[1]+'</button>'}).join("");
+ var v={today:viewToday,week:viewWeek,deadlines:viewDeadlines,cal:viewCal,students:viewStudents}[state.tab]();
+ app.innerHTML=(state.dberr?'<div class="banner late">'+esc(state.dberr)+'</div>':'')+v}
+async function doAuth(a,id){
+ var A=state.auth,u;
+ function fail(m){var e=document.getElementById("auth-err");if(e)e.textContent=m}
+ if(a==="fgo"){var fid=val("f-id").toLowerCase();if(!fid)return fail("Enter your student number.");
+  u=state.data.users.filter(function(x){return x.id===fid})[0];
+  if(!u)return fail("No account found with that student number.");
+  if(!u.q||!u.a)return fail("This account has no security question. Ask your admin to reset your password.");
+  A.fid=u.id;render();dbStat();return}
+ if(a==="fset"){u=state.data.users.filter(function(x){return x.id===A.fid})[0];
+  if(!u){A.fid="";render();return}
+  var ans=val("f-a").toLowerCase(),n1=raw("f-pass"),n2=raw("f-pass2");
+  if(!ans)return fail("Answer your security question.");
+  if(n1.length<6)return fail("Password must be at least 6 characters.");
+  if(n1!==n2)return fail("Passwords do not match.");
+  if(!((await hash("ans:"+ans))===u.a||u.a==="p:ans:"+ans))return fail("That answer is not correct.");
+  u.pass=await hash(n1);save();A.okId=u.id;A.ok="Password changed. You can log in now.";A.fid="";A.mode="login";render();dbStat();return}
+ if(a==="reset"){u=state.data.users.filter(function(x){return x.id===id})[0];if(u&&isAdmin()){u.pass=await hash(u.id);save();state.msg="Password for "+u.name+" was reset to their student number.";render()}return}
+ if(a==="login"){
+  var i=val("l-id"),p=raw("l-pass");
+  if(!i||!p)return fail("Enter your "+(A.role==="admin"?"username":"student number")+" and password.");
+  if(A.role==="admin"){if(i!==ADMIN.id||p!==ADMIN.pass)return fail("Incorrect admin username or password.");state.user={role:"admin"};state.tab="week";if(state.data.acts.length&&!synced.acts)pend.acts=true;syncDb()}
+  else{u=state.data.users.filter(function(x){return x.id===i.toLowerCase()})[0];var h=await hash(p);if(!u||!(u.pass===h||u.pass==="p:"+p))return fail("Incorrect student number or password.");state.user={role:"student",id:u.id};state.tab="today"}
+  A.ok="";saveSession();render();return}
+ if(a==="register"){
+  var n=val("r-name"),rid=val("r-id").toLowerCase(),pw=raw("r-pass"),pw2=raw("r-pass2");
+  if(!n||!rid||!pw)return fail("Fill in all fields.");
+  if(!/^2024-?[0-9]{3,8}$/.test(rid))return fail("Student number must start with 2024, for example 2024-0001.");
+  if(pw.length<6)return fail("Password must be at least 6 characters.");
+  if(pw!==pw2)return fail("Passwords do not match.");
+  var qq=raw("r-q"),aa=val("r-a").toLowerCase(),ry=val("r-year"),rs=val("r-sec");if(!ry||!rs)return fail("Choose your year and section.");if(!aa)return fail("Answer your security question.");
+  if(state.data.users.some(function(x){return x.id===rid}))return fail("That student number is already registered.");
+  state.data.users.push({id:rid,name:n,pass:await hash(pw),q:qq,a:await hash("ans:"+aa),done:[],year:ry,sec:rs});save();
+  state.user={role:"student",id:rid};state.tab="today";saveSession();render()}}
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest&&e.target.closest(".auth input")){var b=document.querySelector(".auth .btn");if(b)b.click()}});
+function clock(){var n=new Date();document.getElementById("clock").innerHTML=n.toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"})+"<small>"+n.toLocaleDateString("en-PH",{weekday:"long",month:"short",day:"numeric"})+"</small>"}
+
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),id=b.getAttribute("data-id");
+ if(a==="role"){state.auth.role=b.getAttribute("data-r");state.auth.mode="login";state.auth.fid="";state.auth.ok="";render();dbStat();return}
+ if(a==="eye"){var inp=b.parentNode.querySelector("input"),show=inp.type==="password";inp.type=show?"text":"password";b.innerHTML=show?EYEOFF:EYE;b.setAttribute("aria-label",show?"Hide password":"Show password");b.setAttribute("aria-pressed",show?"true":"false");return}
+ if(a==="mode"){state.auth.mode=b.getAttribute("data-m");state.auth.fid="";state.auth.ok="";render();dbStat();return}
+ if(a==="login"||a==="register"||a==="reset"||a==="fgo"||a==="fset"){doAuth(a,id);return}
+ if(a==="logout"){state.user=null;state.tab="today";state.dberr="";state.msg="";state.auth.role="student";state.auth.mode="login";state.auth.fid="";state.auth.ok="";state.showClass=false;state.showAct=false;saveSession();render();window.scrollTo(0,0);dbStat();return}
+ if(a==="delStudent"&&isAdmin()){state.data.users=state.data.users.filter(function(u){return u.id!==id});pend.del.push(id);save();render();return}
+ if(a==="tab"){state.tab=b.getAttribute("data-t")}
+ else if(a==="togClass"){state.showClass=!state.showClass}
+ else if(a==="togAct"&&isAdmin()){state.showAct=!state.showAct;state.editId=""}
+ else if(a==="editAct"&&isAdmin()){state.editId=id;state.showAct=true;state.tab="deadlines"}
+ else if(a==="filter"){state.filter=b.getAttribute("data-f")}
+ else if(a==="prev"||a==="next"){var d=new Date(state.calY,state.calM+(a==="next"?1:-1),1);state.calY=d.getFullYear();state.calM=d.getMonth()}
+ else if(a==="pick"){state.sel=b.getAttribute("data-d")}
+ else if(a==="chgSec"&&!isAdmin()){state.showSec=!state.showSec}
+ else if(a==="saveSec"&&!isAdmin()){var cu3=curUser(),yy=val("s-year"),ss=val("s-sec");if(!yy||!ss){var se=document.getElementById("s-err");if(se)se.textContent="Choose both year and section.";return}if(cu3){cu3.year=yy;cu3.sec=ss;save()}state.showSec=false}
+ else if(a==="done"&&!isAdmin()){var cu2=curUser();if(cu2){var ix=cu2.done.indexOf(id);if(ix<0)cu2.done.push(id);else cu2.done.splice(ix,1);save()}}
+ else if(a==="delact"&&isAdmin()){state.data.acts=state.data.acts.filter(function(x){return x.id!==id});if(state.editId===id)state.editId="";pend.acts=true;save()}
+ else if(a==="delClass"&&isAdmin()){state.data.classes=state.data.classes.filter(function(x){return x.id!==id});pend.classes=true;save()}
+ else if(a==="addClass"&&isAdmin()){
+  var s=val("c-sub"),r=val("c-room"),st=val("c-start"),en=val("c-end"),er=document.getElementById("c-err");
+  if(!s||!r||!st||!en){er.textContent="Enter the subject, room, start and end time.";return}
+  if(mins(en)<=mins(st)){er.textContent="End time must be after the start time.";return}
+  state.data.classes.push({id:uid(),day:+val("c-day"),start:st,end:en,subject:s,room:r,teacher:val("c-teacher")});pend.classes=true;save();state.showClass=false}
+ else if(a==="addAct"){
+  var t=val("a-title"),du=val("a-due"),ae=document.getElementById("a-err");
+  if(!t||!du){ae.textContent="Enter a title and a due date.";return}
+  if(!isAdmin())return;var ex=state.editId?ACTS().filter(function(x){return x.id===state.editId})[0]:null;if(ex){ex.title=t;ex.due=du;ex.type=val("a-type");ex.subject=val("a-sub");ex.year=val("a-year")||"all";ex.sec=val("a-sec")||"all"}else ACTS().push({id:uid(),title:t,due:du,type:val("a-type"),subject:val("a-sub"),year:val("a-year")||"all",sec:val("a-sec")||"all"});state.editId="";pend.acts=true;save();state.showAct=false}
+ render()});
+render();clock();dbStat();initDb();
+setInterval(function(){clock();if(state.user&&state.tab==="today"&&!document.activeElement.closest("#app input"))render()},30000);
+})();
+</script>
+</body>
+</html>
